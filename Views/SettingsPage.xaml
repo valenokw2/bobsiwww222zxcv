@@ -40,7 +40,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Quick switcher -->
-            <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+            <Border Grid.Column="0" Background="{StaticResource LibrarySurfaceBrush}" BorderThickness="0">
                 <Grid RowSpacing="7" Margin="8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="30" />
@@ -55,10 +55,18 @@
                     </Grid>
                     <Grid Grid.Row="1">
                         <Grid x:Name="ImagesPanel">
-                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                             <Button Content="+ Import image" Style="{StaticResource PrimaryButtonStyle}"
-                                    Click="Import_Click" HorizontalAlignment="Stretch" Margin="0,0,0,7" />
-                            <Grid Grid.Row="1">
+                                    Click="Import_Click" HorizontalAlignment="Stretch" Margin="0,0,0,6" />
+                            <Grid Grid.Row="1" Margin="0,0,0,6" ColumnSpacing="3">
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <Button x:Name="QuickSlot1" Tag="0" Content="1" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                                <Button x:Name="QuickSlot2" Grid.Column="1" Tag="1" Content="2" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                                <Button x:Name="QuickSlot3" Grid.Column="2" Tag="2" Content="3" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                                <Button x:Name="QuickSlot4" Grid.Column="3" Tag="3" Content="4" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                                <Button x:Name="QuickSlot5" Grid.Column="4" Tag="4" Content="5" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                            </Grid>
+                            <Grid Grid.Row="2">
                                 <GridView x:Name="LibraryList" SelectionMode="None" IsItemClickEnabled="True"
                                           ItemClick="Library_ItemClick"
                                           ScrollViewer.VerticalScrollMode="Auto"
@@ -76,7 +84,8 @@
                                                         BorderThickness="0" Padding="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                                     <StackPanel Spacing="3">
                                                         <Border Height="66" Background="{StaticResource RaisedBrush}">
-                                                            <Image Tag="{Binding}" Stretch="Uniform" Loaded="LibraryThumbnail_Loaded" />
+                                                            <Image Width="66" Height="66" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   DataContextChanged="LibraryThumbnail_DataContextChanged" />
                                                         </Border>
                                                         <TextBlock Text="{Binding DisplayName}" FontSize="9" TextTrimming="CharacterEllipsis"
                                                                    HorizontalAlignment="Stretch" />
@@ -133,23 +142,22 @@
             <!-- Interactive alignment stage -->
             <Grid x:Name="StageHost" Grid.Column="1" RowSpacing="6">
                 <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Border x:Name="PreviewSurface" Grid.Row="0" Background="{StaticResource StageBrush}"
-                        BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
-                        SizeChanged="PreviewSurface_SizeChanged"
+                <Border x:Name="PreviewSurface" Grid.Row="0" Background="{StaticResource StageBrush}" BorderThickness="0"
+                        SizeChanged="PreviewSurface_SizeChanged" PointerWheelChanged="PreviewSurface_PointerWheelChanged"
                         PointerPressed="Preview_PointerPressed" PointerMoved="Preview_PointerMoved"
                         PointerReleased="Preview_PointerReleased"
                         PointerCaptureLost="Preview_PointerCaptureLost" PointerCanceled="Preview_PointerCanceled">
                     <Grid>
                         <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
                         <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
-                        <Rectangle Grid.Row="0" Grid.Column="0" Fill="#FF202B35" />
-                        <Rectangle Grid.Row="0" Grid.Column="2" Fill="#FF202B35" />
-                        <Rectangle Grid.Row="2" Grid.Column="0" Fill="#FF202B35" />
-                        <Rectangle Grid.Row="2" Grid.Column="2" Fill="#FF202B35" />
-                        <Rectangle Grid.Row="1" Grid.Column="0" Fill="#FF202B35" />
-                        <Rectangle Grid.Row="1" Grid.Column="2" Fill="#FF202B35" />
-                        <Rectangle Grid.Row="0" Grid.Column="1" Fill="#FF202B35" />
-                        <Rectangle Grid.Row="2" Grid.Column="1" Fill="#FF202B35" />
+                        <Rectangle x:Name="CheckerTile1" Grid.Row="0" Grid.Column="0" Fill="{StaticResource CheckerLightBrush}" />
+                        <Rectangle x:Name="CheckerTile2" Grid.Row="0" Grid.Column="2" Fill="{StaticResource CheckerDarkBrush}" />
+                        <Rectangle x:Name="CheckerTile3" Grid.Row="2" Grid.Column="0" Fill="{StaticResource CheckerDarkBrush}" />
+                        <Rectangle x:Name="CheckerTile4" Grid.Row="2" Grid.Column="2" Fill="{StaticResource CheckerLightBrush}" />
+                        <Rectangle x:Name="CheckerTile5" Grid.Row="1" Grid.Column="0" Fill="{StaticResource CheckerDarkBrush}" />
+                        <Rectangle x:Name="CheckerTile6" Grid.Row="1" Grid.Column="2" Fill="{StaticResource CheckerLightBrush}" />
+                        <Rectangle x:Name="CheckerTile7" Grid.Row="0" Grid.Column="1" Fill="{StaticResource CheckerDarkBrush}" />
+                        <Rectangle x:Name="CheckerTile8" Grid.Row="2" Grid.Column="1" Fill="{StaticResource CheckerLightBrush}" />
 
                         <Grid Grid.RowSpan="3" Grid.ColumnSpan="3">
                             <TextBlock x:Name="EmptyPreview" Text="Drop an image here or use Import"
@@ -160,9 +168,9 @@
                             </Image>
                         </Grid>
                         <Grid Grid.RowSpan="3" Grid.ColumnSpan="3" IsHitTestVisible="False">
-                            <Rectangle Width="1" Fill="{StaticResource AccentBrush}" Opacity="0.20"
+                            <Rectangle x:Name="CenterVerticalGuide" Width="1" Fill="{StaticResource AccentBrush}" Opacity="0.20"
                                        HorizontalAlignment="Center" />
-                            <Rectangle Height="1" Fill="{StaticResource AccentBrush}" Opacity="0.20"
+                            <Rectangle x:Name="CenterHorizontalGuide" Height="1" Fill="{StaticResource AccentBrush}" Opacity="0.20"
                                        VerticalAlignment="Center" />
                             <Border Background="#D911141B" BorderBrush="{StaticResource BorderSubtleBrush}"
                                     BorderThickness="1" Padding="7,4" HorizontalAlignment="Right"
@@ -173,6 +181,11 @@
                                                Foreground="{StaticResource AccentBrush}" />
                                 </StackPanel>
                             </Border>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Spacing="3">
+                                <Button Content="Dark" Tag="Dark" Click="StageBackground_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" Padding="6,3" />
+                                <Button Content="Light" Tag="Light" Click="StageBackground_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" Padding="6,3" />
+                                <Button Content="Grid" Tag="Checker" Click="StageBackground_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" Padding="6,3" />
+                            </StackPanel>
                         </Grid>
                     </Grid>
                 </Border>
@@ -188,8 +201,7 @@
             </Grid>
 
             <!-- Compact inspector with native UWP accordions -->
-            <Border x:Name="InspectorHost" Grid.Column="2" Background="{StaticResource CardBrush}"
-                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+            <Border x:Name="InspectorHost" Grid.Column="2" Background="{StaticResource PanelBrush}" BorderThickness="0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
                     <StackPanel>
                         <ToggleButton x:Name="TransformSectionToggle" Content="Transform   ⌄"
@@ -236,7 +248,7 @@
                         </StackPanel>
 
                         <StackPanel x:Name="GifControls" Spacing="7">
-                            <Border Height="1" Background="{StaticResource BorderSubtleBrush}" />
+                            <Border Height="1" Background="{StaticResource InspectorDividerBrush}" />
                             <ToggleButton x:Name="GifSectionToggle" Content="GIF playback   ⌄"
                                           IsChecked="True" Style="{StaticResource AccordionToggleStyle}"
                                           Checked="GifSection_Checked" Unchecked="GifSection_Unchecked" />
