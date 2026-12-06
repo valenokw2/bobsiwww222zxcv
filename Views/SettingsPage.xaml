@@ -185,7 +185,7 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Spacing="3">
                                 <Button Content="Dark" Tag="Dark" Click="StageBackground_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" Padding="6,3" />
                                 <Button Content="Light" Tag="Light" Click="StageBackground_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" Padding="6,3" />
-                                <Button Content="Grid" Tag="Checker" Click="StageBackground_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" Padding="6,3" />
+                                <Button Content="Checker" Tag="Checker" Click="StageBackground_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" Padding="6,3" />
                             </StackPanel>
                         </Grid>
                     </Grid>
