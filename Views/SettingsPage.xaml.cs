@@ -317,9 +317,10 @@ namespace PixelOverlay.Views
         private void UpdateQuickSlots()
         {
             var slots = new[] { QuickSlot1, QuickSlot2, QuickSlot3, QuickSlot4, QuickSlot5 };
+            var recentItems = _library.OrderByDescending(item => item.AddedAt).Take(slots.Length).ToArray();
             for (int i = 0; i < slots.Length; i++)
             {
-                var item = i < _library.Count ? _library[i] : null;
+                var item = i < recentItems.Length ? recentItems[i] : null;
                 slots[i].Tag = item?.Id;
                 slots[i].Content = (i + 1).ToString();
                 Windows.UI.Xaml.Automation.AutomationProperties.SetName(slots[i], item?.DisplayName ?? ("Empty quick slot " + (i + 1)));
