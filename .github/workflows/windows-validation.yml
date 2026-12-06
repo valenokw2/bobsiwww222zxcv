@@ -69,7 +69,15 @@ jobs:
 
             if (Test-Path $packageOutput) { Remove-Item $packageOutput -Recurse -Force }
             if (Test-Path $assetDirectory) { Remove-Item $assetDirectory -Recurse -Force }
+            $debugOutput = Join-Path $env:RUNNER_TEMP 'PixelOverlay-Validation-Debug'
+            if (Test-Path $debugOutput) { Remove-Item $debugOutput -Recurse -Force }
             New-Item -ItemType Directory -Force -Path $assetDirectory | Out-Null
+
+            & .\Build-Package.ps1 -Configuration Debug -OutputDirectory $debugOutput
+            if ($LASTEXITCODE -ne 0) { throw "Debug x64 package build failed with exit code $LASTEXITCODE." }
+            $debugPackages = @(Get-ChildItem -Path $debugOutput -Recurse -File | Where-Object { $_.Extension -in '.msix', '.appx' })
+            if ($debugPackages.Count -eq 0) { throw 'Debug x64 build produced no MSIX/AppX package.' }
+            Write-Host "Debug x64 MSIX build: PASS ($($debugPackages.Count) package(s))"
 
             & .\Build-Package.ps1 -Configuration Release -OutputDirectory $packageOutput
             if ($LASTEXITCODE -ne 0) { throw "Build-Package.ps1 failed with exit code $LASTEXITCODE." }
