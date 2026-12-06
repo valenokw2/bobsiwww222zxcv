@@ -68,7 +68,7 @@
                         </Border>
 
                         <Border Style="{StaticResource PanelCardStyle}">
-                            <StackPanel Spacing="7">
+                            <StackPanel Spacing="7" Margin="12">
                                 <TextBlock Text="Transform" Style="{StaticResource SectionTitleStyle}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
@@ -112,7 +112,7 @@
                         </Border>
 
                         <Border x:Name="GifControls" Style="{StaticResource PanelCardStyle}">
-                            <StackPanel Spacing="7">
+                            <StackPanel Spacing="7" Margin="12">
                                 <TextBlock Text="Playback" Style="{StaticResource SectionTitleStyle}" />
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
@@ -130,7 +130,7 @@
                         </Border>
 
                         <Border Style="{StaticResource PanelCardStyle}">
-                            <StackPanel Spacing="7">
+                            <StackPanel Spacing="7" Margin="12">
                                 <TextBlock Text="Visibility" Style="{StaticResource SectionTitleStyle}" />
                                 <CheckBox Content="Enable Ctrl+Alt+O to hide or show the overlay"
                                           IsChecked="{Binding VisibilityHotkeyEnabled, Mode=TwoWay}" />
