@@ -12,6 +12,7 @@ using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media;
+using Windows.UI.Xaml.Media.Imaging;
 
 namespace PixelOverlay.Views
 {
@@ -20,6 +21,8 @@ namespace PixelOverlay.Views
         private readonly ImageLibraryService _images = new ImageLibraryService();
         private readonly ObservableCollection<ImageRecord> _library = new ObservableCollection<ImageRecord>();
         private readonly ObservableCollection<OverlayProfile> _profiles = new ObservableCollection<OverlayProfile>();
+        private readonly Dictionary<string, BitmapImage> _thumbnailCache = new Dictionary<string, BitmapImage>();
+        private readonly Queue<string> _thumbnailCacheOrder = new Queue<string>();
         private XboxGameBarWidget _widget;
         private XboxGameBarWidgetControl _widgetControl;
         private OverlayState _state = new OverlayState();
@@ -79,6 +82,8 @@ namespace PixelOverlay.Views
             _state.PropertyChanged -= LocalState_PropertyChanged;
             _previewLoadGeneration++;
             _dragging = false;
+            _thumbnailCache.Clear();
+            _thumbnailCacheOrder.Clear();
         }
 
         private void LocalState_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -269,6 +274,8 @@ namespace PixelOverlay.Views
             PlayPauseButton.Content = _state.GifPlaying ? "Pause GIF" : "Play GIF";
             HideOverlayButton.IsEnabled = _widgetControl != null;
             ShowOverlayButton.IsEnabled = _widgetControl != null;
+            if (EmptyLibrary != null)
+                EmptyLibrary.Visibility = _library.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async void Import_Click(object sender, RoutedEventArgs e)
@@ -308,6 +315,52 @@ namespace PixelOverlay.Views
                 ? DataPackageOperation.Copy : DataPackageOperation.None;
         }
 
+        private void AdjustTab_Click(object sender, RoutedEventArgs e) => Tabs.SelectedIndex = 0;
+
+        private void LibraryTab_Click(object sender, RoutedEventArgs e) => Tabs.SelectedIndex = 1;
+
+        private void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (AdjustTabButton == null || LibraryTabButton == null) return;
+            bool librarySelected = Tabs.SelectedIndex == 1;
+            AdjustTabButton.Foreground = librarySelected ? (Brush)Application.Current.Resources["SecondaryTextBrush"] : (Brush)Application.Current.Resources["AccentBrush"];
+            LibraryTabButton.Foreground = librarySelected ? (Brush)Application.Current.Resources["AccentBrush"] : (Brush)Application.Current.Resources["SecondaryTextBrush"];
+            AdjustTabIndicator.Visibility = librarySelected ? Visibility.Collapsed : Visibility.Visible;
+            LibraryTabIndicator.Visibility = librarySelected ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private async void LibraryThumbnail_Loaded(object sender, RoutedEventArgs e)
+        {
+            var image = sender as Image;
+            var item = image?.Tag as ImageRecord;
+            if (image == null || item == null) return;
+
+            BitmapImage cached;
+            if (_thumbnailCache.TryGetValue(item.Id, out cached))
+            {
+                image.Source = cached;
+                return;
+            }
+
+            try
+            {
+                var bitmap = await _images.LoadBitmapAsync(item, 256);
+                if (_cleanedUp || !ReferenceEquals(image.Tag, item)) return;
+                while (_thumbnailCache.Count >= 40 && _thumbnailCacheOrder.Count > 0)
+                {
+                    var expiredId = _thumbnailCacheOrder.Dequeue();
+                    _thumbnailCache.Remove(expiredId);
+                }
+                _thumbnailCache[item.Id] = bitmap;
+                _thumbnailCacheOrder.Enqueue(item.Id);
+                image.Source = bitmap;
+            }
+            catch (Exception ex)
+            {
+                AppDiagnostics.Log("Library thumbnail", ex);
+            }
+        }
+
         private async void Library_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             try
@@ -329,6 +382,7 @@ namespace PixelOverlay.Views
             try
             {
                 await _images.DeleteAsync(item);
+                _thumbnailCache.Remove(item.Id);
                 if (!_cleanedUp)
                     await ApplyStoreSnapshotAsync(SettingsStore.Current.GetSnapshot(), false);
             }
