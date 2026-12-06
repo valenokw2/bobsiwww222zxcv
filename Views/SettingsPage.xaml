@@ -50,7 +50,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="9" Padding="0,2,0,8">
                         <Border Style="{StaticResource PanelCardStyle}">
-                            <StackPanel Spacing="7">
+                            <StackPanel Spacing="7" Margin="12">
                                 <TextBlock Text="Appearance" Style="{StaticResource SectionTitleStyle}" />
                                 <Grid>
                                     <Grid.ColumnDefinitions>
