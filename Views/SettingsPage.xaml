@@ -44,6 +44,7 @@
                 <Grid RowSpacing="7" Margin="8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="30" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <Grid ColumnSpacing="4">
@@ -53,20 +54,20 @@
                         <Button x:Name="PresetsTabButton" Grid.Column="1" Content="Presets" Style="{StaticResource TabButtonStyle}"
                                 Click="PresetsTab_Click" />
                     </Grid>
-                    <Grid Grid.Row="1">
+                    <Grid Grid.Row="1" Margin="0,0,0,0" ColumnSpacing="3">
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                        <Button x:Name="QuickSlot1" Tag="0" Content="1" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                        <Button x:Name="QuickSlot2" Grid.Column="1" Tag="1" Content="2" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                        <Button x:Name="QuickSlot3" Grid.Column="2" Tag="2" Content="3" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                        <Button x:Name="QuickSlot4" Grid.Column="3" Tag="3" Content="4" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                        <Button x:Name="QuickSlot5" Grid.Column="4" Tag="4" Content="5" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
+                    </Grid>
+                    <Grid Grid.Row="2">
                         <Grid x:Name="ImagesPanel">
-                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                             <Button Content="+ Import image" Style="{StaticResource PrimaryButtonStyle}"
                                     Click="Import_Click" HorizontalAlignment="Stretch" Margin="0,0,0,6" />
-                            <Grid Grid.Row="1" Margin="0,0,0,6" ColumnSpacing="3">
-                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
-                                <Button x:Name="QuickSlot1" Tag="0" Content="1" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
-                                <Button x:Name="QuickSlot2" Grid.Column="1" Tag="1" Content="2" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
-                                <Button x:Name="QuickSlot3" Grid.Column="2" Tag="2" Content="3" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
-                                <Button x:Name="QuickSlot4" Grid.Column="3" Tag="3" Content="4" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
-                                <Button x:Name="QuickSlot5" Grid.Column="4" Tag="4" Content="5" Click="QuickSlot_Click" Style="{StaticResource GhostButtonStyle}" MinWidth="0" />
-                            </Grid>
-                            <Grid Grid.Row="2">
+                            <Grid Grid.Row="1">
                                 <GridView x:Name="LibraryList" SelectionMode="None" IsItemClickEnabled="True"
                                           ItemClick="Library_ItemClick"
                                           ScrollViewer.VerticalScrollMode="Auto"
