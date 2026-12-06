@@ -66,11 +66,11 @@ Principles:
 
 ## Responsive behavior
 
-Use actual available widget dimensions and at least two tested layout states:
+Use the settings widget's declared 360–700 epx width range and 420–1080 epx height range. Its manifest default is 430×720 epx. Use actual available dimensions and at least two tested layout states:
 - **Compact/narrow:** shorter preview, one-column groups, compact labels, no side-by-side controls that cause clipping.
 - **Wide:** more breathing room; optionally allow preview and adjustment content to share horizontal space if the host width genuinely supports it.
 
-Do not blindly use desktop app breakpoints. Game Bar's documented desktop and compact widget ranges differ, and the controller's actual host constraints must be verified in the running app.
+Do not blindly use desktop app breakpoints. The PixelOverlay settings manifest declares a 430×720 epx default, 360×420 minimum and 700×1080 maximum. General Game Bar desktop/compact recommendations are useful context, but this controller's own manifest and actual host dimensions take precedence.
 
 ## Phased implementation
 
