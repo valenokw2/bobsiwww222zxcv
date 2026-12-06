@@ -5,6 +5,11 @@
         <SolidColorBrush x:Key="PanelBrush" Color="#EB11141B" />
         <SolidColorBrush x:Key="CanvasBrush" Color="#FF171D24" />
         <SolidColorBrush x:Key="CardBrush" Color="#FF202A34" />
+        <SolidColorBrush x:Key="LibrarySurfaceBrush" Color="#FF151B22" />
+        <SolidColorBrush x:Key="InspectorDividerBrush" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="StageLightBrush" Color="#FFF0F2F4" />
+        <SolidColorBrush x:Key="CheckerLightBrush" Color="#FF34414C" />
+        <SolidColorBrush x:Key="CheckerDarkBrush" Color="#FF202B35" />
         <SolidColorBrush x:Key="StageBrush" Color="#FF18232D" />
         <SolidColorBrush x:Key="RaisedBrush" Color="#FF293642" />
         <SolidColorBrush x:Key="BorderSubtleBrush" Color="#FF3B4A57" />
