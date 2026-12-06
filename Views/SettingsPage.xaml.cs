@@ -33,13 +33,11 @@ namespace PixelOverlay.Views
         private Windows.Foundation.Point _dragStart;
         private double _originX, _originY;
         private int _previewLoadGeneration;
-        private bool _restoringSelection;
         private bool _applyingStoreSnapshot;
         private bool _cleanedUp;
         private bool _dialogOpen;
         private bool _compactMode;
         private bool _overlayVisible = true;
-        private string _stageBackground = "Checker";
 
         public SettingsPage()
         {
@@ -276,7 +274,6 @@ namespace PixelOverlay.Views
         {
             var mode = (sender as FrameworkElement)?.Tag as string;
             if (mode != "Dark" && mode != "Light" && mode != "Checker") return;
-            _stageBackground = mode;
             PreviewSurface.Background = mode == "Light"
                 ? (Brush)Application.Current.Resources["StageLightBrush"]
                 : (Brush)Application.Current.Resources["StageBrush"];
