@@ -39,7 +39,7 @@ namespace PixelOverlay.Views
         private bool _dialogOpen;
         private bool _compactMode;
         private bool _overlayVisible = true;
-        private string _stageBackground = "Dark";
+        private string _stageBackground = "Checker";
 
         public SettingsPage()
         {
@@ -281,7 +281,7 @@ namespace PixelOverlay.Views
                 : (Brush)Application.Current.Resources["StageBrush"];
             var checkerVisible = mode == "Checker";
             foreach (var tile in new[] { CheckerTile1, CheckerTile2, CheckerTile3, CheckerTile4,
-                                         CheckerTile5, CheckerTile6, CheckerTile7, CheckerTile8 })
+                                         CheckerTile5, CheckerTile6, CheckerTile7, CheckerTile8, CheckerTile9 })
                 tile.Visibility = checkerVisible ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -320,8 +320,8 @@ namespace PixelOverlay.Views
             {
                 var item = i < _library.Count ? _library[i] : null;
                 slots[i].Tag = item?.Id;
-                slots[i].Content = item == null ? (i + 1).ToString() : (i + 1) + " · " +
-                    (item.DisplayName.Length > 9 ? item.DisplayName.Substring(0, 8) + "…" : item.DisplayName);
+                slots[i].Content = (i + 1).ToString();
+                Windows.UI.Xaml.Automation.AutomationProperties.SetName(slots[i], item?.DisplayName ?? ("Empty quick slot " + (i + 1)));
                 slots[i].IsEnabled = item != null;
                 slots[i].Foreground = item != null && _selected != null && item.Id == _selected.Id
                     ? (Brush)Application.Current.Resources["AccentBrush"]
