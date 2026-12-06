@@ -216,9 +216,9 @@
                                             BorderBrush="{StaticResource DividerBrush}" BorderThickness="1">
                                         <Grid>
                                             <Image Tag="{Binding}" Stretch="UniformToFill" Loaded="LibraryThumbnail_Loaded" />
-                                            <TextBlock Text="GIF" FontSize="9" FontWeight="SemiBold"
+                                            <TextBlock Text="{Binding Extension}" FontSize="9" FontWeight="SemiBold"
                                                        Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right"
-                                                       VerticalAlignment="Bottom" Margin="4" Visibility="{Binding IsGif, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                       VerticalAlignment="Bottom" Margin="4" />
                                         </Grid>
                                     </Border>
                                     <TextBlock Text="{Binding DisplayName}" FontSize="10" TextTrimming="CharacterEllipsis"
