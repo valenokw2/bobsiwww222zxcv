@@ -3,54 +3,201 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="Transparent"
       AllowDrop="True" DragOver="Page_DragOver" Drop="Page_Drop">
-    <Grid Background="{StaticResource PanelBrush}" Padding="16" RowSpacing="12">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="190"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <Grid Grid.Row="0" ColumnSpacing="8">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <StackPanel><TextBlock Text="PIXEL OVERLAY" FontSize="20" FontWeight="SemiBold"/><TextBlock Text="Image-only Game Bar overlay" Opacity=".7" FontSize="12"/></StackPanel>
-            <Button Grid.Column="1" Content="Import image" Click="Import_Click" HorizontalAlignment="Right"/>
+    <Grid Background="{StaticResource PanelBrush}" Padding="14" RowSpacing="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="142" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="PixelOverlay" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Game Bar image overlay" Style="{StaticResource PageSubtitleStyle}" />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Import image" Click="Import_Click"
+                    Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Center" />
         </Grid>
-        <Border Grid.Row="1" x:Name="PreviewSurface" Background="#12151C" CornerRadius="6"
+
+        <Border Grid.Row="1" x:Name="PreviewSurface"
+                Background="#FF10141B" BorderBrush="{StaticResource SurfaceBorderBrush}"
+                BorderThickness="1" CornerRadius="7"
                 SizeChanged="PreviewSurface_SizeChanged"
                 PointerPressed="Preview_PointerPressed" PointerMoved="Preview_PointerMoved"
                 PointerReleased="Preview_PointerReleased"
                 PointerCaptureLost="Preview_PointerCaptureLost" PointerCanceled="Preview_PointerCanceled">
             <Grid>
-                <TextBlock x:Name="EmptyPreview" Text="PNG, JPG, JPEG or GIF&#10;Drop here or import an image"
-                           TextAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" Opacity=".55"/>
+                <TextBlock x:Name="EmptyPreview"
+                           Text="PNG, JPG, JPEG or GIF&#10;Drop an image here or use Import image"
+                           Style="{StaticResource HintTextStyle}"
+                           TextAlignment="Center" VerticalAlignment="Center"
+                           HorizontalAlignment="Center" Margin="16" />
                 <Image x:Name="PreviewImage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                        Stretch="Uniform" IsHitTestVisible="False">
-                    <Image.RenderTransform><CompositeTransform x:Name="PreviewTransform" /></Image.RenderTransform>
+                    <Image.RenderTransform>
+                        <CompositeTransform x:Name="PreviewTransform" />
+                    </Image.RenderTransform>
                 </Image>
             </Grid>
         </Border>
+
         <Pivot Grid.Row="2" x:Name="Tabs">
             <PivotItem Header="Adjust">
-                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Spacing="10">
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="50"/></Grid.ColumnDefinitions><TextBlock Text="Opacity"/><TextBlock Grid.Column="1" Text="{Binding OpacityText}" HorizontalAlignment="Right" Opacity=".7"/></Grid>
-                    <Slider Minimum="0" Maximum="100" Value="{Binding Opacity, Mode=TwoWay}" />
-                    <CheckBox Content="Ignore Game Bar opacity" IsChecked="{Binding IgnoreGameBarOpacity, Mode=TwoWay}" />
-                    <TextBlock Text="When enabled, only the Pixel Overlay opacity slider affects the image." FontSize="11" Opacity=".65" TextWrapping="Wrap" />
-                    <CheckBox Content="Enable Ctrl+Alt+O to hide or show the overlay" IsChecked="{Binding VisibilityHotkeyEnabled, Mode=TwoWay}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Name="HideOverlayButton" Content="Hide overlay" Click="HideOverlay_Click" />
-                        <Button x:Name="ShowOverlayButton" Content="Show overlay" Click="ShowOverlay_Click" />
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="9" Padding="0,2,0,8">
+                        <Border Style="{StaticResource PanelCardStyle}">
+                            <StackPanel Spacing="7" Margin="12">
+                                <TextBlock Text="Appearance" Style="{StaticResource SectionTitleStyle}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Opacity" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding OpacityText}" Style="{StaticResource ValueTextStyle}" />
+                                </Grid>
+                                <Slider Minimum="0" Maximum="100" Value="{Binding Opacity, Mode=TwoWay}" />
+                                <CheckBox Content="Ignore Game Bar opacity" IsChecked="{Binding IgnoreGameBarOpacity, Mode=TwoWay}" />
+                                <TextBlock Text="When enabled, only the PixelOverlay opacity slider affects the image."
+                                           Style="{StaticResource HintTextStyle}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PanelCardStyle}">
+                            <StackPanel Spacing="7" Margin="12">
+                                <TextBlock Text="Transform" Style="{StaticResource SectionTitleStyle}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Scale" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding ScaleText}" Style="{StaticResource ValueTextStyle}" />
+                                </Grid>
+                                <Slider Minimum="10" Maximum="500" Value="{Binding Scale, Mode=TwoWay}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Rotation" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding RotationText}" Style="{StaticResource ValueTextStyle}" />
+                                </Grid>
+                                <Slider Minimum="0" Maximum="360" Value="{Binding Rotation, Mode=TwoWay}" />
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Button Content="Center" Click="Center_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button Grid.Column="1" Content="Reset transform" Click="Reset_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button Grid.Column="2" Content="Reset rotation" Click="ResetRotation_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                                </Grid>
+                                <TextBlock Text="Position · drag the preview for fine placement"
+                                           Style="{StaticResource HintTextStyle}" Margin="0,3,0,0" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="PositionXBox" Header="X" Text="{Binding PositionX, Mode=TwoWay}" />
+                                    <TextBox Grid.Column="1" x:Name="PositionYBox" Header="Y" Text="{Binding PositionY, Mode=TwoWay}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border x:Name="GifControls" Style="{StaticResource PanelCardStyle}">
+                            <StackPanel Spacing="7" Margin="12">
+                                <TextBlock Text="Playback" Style="{StaticResource SectionTitleStyle}" />
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Slider Minimum=".25" Maximum="4" StepFrequency=".25"
+                                            Value="{Binding GifSpeed, Mode=TwoWay}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding GifSpeedText}"
+                                               Style="{StaticResource ValueTextStyle}" />
+                                </Grid>
+                                <Button x:Name="PlayPauseButton" Content="Pause GIF" Click="PlayPause_Click"
+                                        Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PanelCardStyle}">
+                            <StackPanel Spacing="7" Margin="12">
+                                <TextBlock Text="Visibility" Style="{StaticResource SectionTitleStyle}" />
+                                <CheckBox Content="Enable Ctrl+Alt+O to hide or show the overlay"
+                                          IsChecked="{Binding VisibilityHotkeyEnabled, Mode=TwoWay}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button x:Name="HideOverlayButton" Content="Hide overlay"
+                                            Click="HideOverlay_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button x:Name="ShowOverlayButton" Content="Show overlay"
+                                            Click="ShowOverlay_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="50"/></Grid.ColumnDefinitions><TextBlock Text="Scale"/><TextBlock Grid.Column="1" Text="{Binding ScaleText}" HorizontalAlignment="Right" Opacity=".7"/></Grid>
-                    <Slider Minimum="10" Maximum="500" Value="{Binding Scale, Mode=TwoWay}" />
-                    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="50"/></Grid.ColumnDefinitions><TextBlock Text="Rotation"/><TextBlock Grid.Column="1" Text="{Binding RotationText}" HorizontalAlignment="Right" Opacity=".7"/></Grid>
-                    <Slider Minimum="0" Maximum="360" Value="{Binding Rotation, Mode=TwoWay}" />
-                    <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Button Content="Center" Click="Center_Click"/><Button Grid.Column="1" Content="Reset transform" Click="Reset_Click"/><Button Grid.Column="2" Content="Reset rotation" Click="ResetRotation_Click"/></Grid>
-                    <TextBlock Text="Position (drag the preview for fine placement)" Margin="0,4,0,0"/><Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><TextBox x:Name="PositionXBox" Header="X" Text="{Binding PositionX, Mode=TwoWay}"/><TextBox Grid.Column="1" x:Name="PositionYBox" Header="Y" Text="{Binding PositionY, Mode=TwoWay}"/></Grid>
-                    <StackPanel x:Name="GifControls" Spacing="6"><TextBlock Text="GIF playback" Margin="0,8,0,0"/><Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="60"/></Grid.ColumnDefinitions><Slider Minimum=".25" Maximum="4" StepFrequency=".25" Value="{Binding GifSpeed, Mode=TwoWay}"/><TextBlock Grid.Column="1" Text="{Binding GifSpeedText}" VerticalAlignment="Center" HorizontalAlignment="Right"/></Grid><Button x:Name="PlayPauseButton" Content="Pause GIF" Click="PlayPause_Click"/></StackPanel>
-                </StackPanel></ScrollViewer>
+                </ScrollViewer>
             </PivotItem>
-            <PivotItem Header="Library &amp; presets">
-                <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="170"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                    <TextBlock Text="Recent images" FontWeight="SemiBold"/>
-                    <ListView x:Name="LibraryList" Grid.Row="1" SelectionChanged="Library_SelectionChanged"><ListView.ItemTemplate><DataTemplate><Grid Padding="4"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"/><Button Grid.Column="1" Tag="{Binding}" Content="Remove" Click="RemoveImage_Click"/></Grid></DataTemplate></ListView.ItemTemplate></ListView>
-                    <Grid Grid.Row="2" Margin="0,8,0,0" ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="ProfileNameBox" Header="Preset name" PlaceholderText="e.g. Center dot"/><Button Grid.Column="1" Content="Save preset" Click="SavePreset_Click" VerticalAlignment="Bottom"/></Grid>
-                    <ListView x:Name="ProfileList" Grid.Row="3" SelectionChanged="Profile_SelectionChanged"><ListView.ItemTemplate><DataTemplate><Grid Padding="4"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="{Binding Name}"/><Button Grid.Column="1" Tag="{Binding}" Content="Apply" Click="ApplyPreset_Click"/><Button Grid.Column="2" Tag="{Binding}" Content="Delete" Click="RemovePreset_Click"/></Grid></DataTemplate></ListView.ItemTemplate></ListView>
+
+            <PivotItem Header="Library">
+                <Grid RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="170" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Recent images" Style="{StaticResource SectionTitleStyle}" />
+                    <ListView x:Name="LibraryList" Grid.Row="1" SelectionChanged="Library_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Tag="{Binding}" Content="Remove"
+                                            Click="RemoveImage_Click" Style="{StaticResource QuietButtonStyle}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <Grid Grid.Row="2" Margin="0,4,0,0" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="ProfileNameBox" Header="Preset name" PlaceholderText="e.g. Center dot" />
+                        <Button Grid.Column="1" Content="Save preset" Click="SavePreset_Click"
+                                VerticalAlignment="Bottom" Style="{StaticResource SecondaryButtonStyle}" />
+                    </Grid>
+                    <ListView x:Name="ProfileList" Grid.Row="3" SelectionChanged="Profile_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Tag="{Binding}" Content="Apply"
+                                            Click="ApplyPreset_Click" Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button Grid.Column="2" Tag="{Binding}" Content="Delete"
+                                            Click="RemovePreset_Click" Style="{StaticResource QuietButtonStyle}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
                 </Grid>
             </PivotItem>
         </Pivot>
