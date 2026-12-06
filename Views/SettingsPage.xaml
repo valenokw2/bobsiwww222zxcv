@@ -158,6 +158,7 @@
                         <Rectangle x:Name="CheckerTile6" Grid.Row="1" Grid.Column="2" Fill="{StaticResource CheckerLightBrush}" />
                         <Rectangle x:Name="CheckerTile7" Grid.Row="0" Grid.Column="1" Fill="{StaticResource CheckerDarkBrush}" />
                         <Rectangle x:Name="CheckerTile8" Grid.Row="2" Grid.Column="1" Fill="{StaticResource CheckerLightBrush}" />
+                        <Rectangle x:Name="CheckerTile9" Grid.Row="1" Grid.Column="1" Fill="{StaticResource CheckerLightBrush}" />
 
                         <Grid Grid.RowSpan="3" Grid.ColumnSpan="3">
                             <TextBlock x:Name="EmptyPreview" Text="Drop an image here or use Import"
