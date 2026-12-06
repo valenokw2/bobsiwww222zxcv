@@ -108,7 +108,7 @@
         <Pivot Grid.Row="3" x:Name="Tabs" IsHeaderVisible="False" SelectionChanged="Tabs_SelectionChanged">
             <PivotItem>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
-                    <StackPanel Spacing="13" Padding="0,3,0,14">
+                    <StackPanel Spacing="13" Margin="0,3,0,14">
                         <!-- Appearance -->
                         <StackPanel Spacing="5">
                             <TextBlock Text="Appearance" Style="{StaticResource SectionHeadingStyle}" />
