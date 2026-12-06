@@ -3,7 +3,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="Transparent"
       AllowDrop="True" DragOver="Page_DragOver" Drop="Page_Drop">
-    <Grid x:Name="RootLayout" Background="{StaticResource PanelBrush}" Padding="10" RowSpacing="8">
+    <Grid x:Name="RootLayout" Background="{StaticResource PanelBrush}" Margin="10" RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="38" />
             <RowDefinition Height="*" />
@@ -27,7 +27,7 @@
             </StackPanel>
             <Button x:Name="OverlayToggleButton" Grid.Column="1" Content="Hide" Style="{StaticResource SecondaryButtonStyle}"
                     Click="OverlayToggle_Click" VerticalAlignment="Center" />
-            <ToggleButton x:Name="CompactToggle" Grid.Column="2" Content="Compact" Style="{StaticResource SecondaryButtonStyle}"
+            <ToggleButton x:Name="CompactToggle" Grid.Column="2" Content="Compact" Style="{StaticResource CompactToggleStyle}"
                           Click="CompactToggle_Click" VerticalAlignment="Center" />
         </Grid>
 
@@ -41,7 +41,7 @@
 
             <!-- Quick switcher -->
             <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
-                <Grid RowSpacing="7" Padding="8">
+                <Grid RowSpacing="7" Margin="8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="30" />
                         <RowDefinition Height="*" />
@@ -110,7 +110,7 @@
                                       Padding="0" Background="Transparent">
                                 <ListView.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid ColumnSpacing="4" Padding="4">
+                                        <Grid ColumnSpacing="4" Margin="4">
                                             <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                             <Button Tag="{Binding}" Content="{Binding Name}" Click="ApplyPreset_Click"
                                                     Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Stretch"
@@ -195,7 +195,7 @@
                         <ToggleButton x:Name="TransformSectionToggle" Content="Transform   ⌄"
                                       IsChecked="True" Style="{StaticResource AccordionToggleStyle}"
                                       Checked="TransformSection_Checked" Unchecked="TransformSection_Unchecked" />
-                        <StackPanel x:Name="TransformSection" Padding="9" Spacing="7">
+                        <StackPanel x:Name="TransformSection" Margin="9" Spacing="7">
                             <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <TextBlock Text="Opacity" Style="{StaticResource ControlLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding OpacityText}" Style="{StaticResource ValueStyle}" />
@@ -240,7 +240,7 @@
                             <ToggleButton x:Name="GifSectionToggle" Content="GIF playback   ⌄"
                                           IsChecked="True" Style="{StaticResource AccordionToggleStyle}"
                                           Checked="GifSection_Checked" Unchecked="GifSection_Unchecked" />
-                            <StackPanel x:Name="GifSection" Padding="9" Spacing="6">
+                            <StackPanel x:Name="GifSection" Margin="9" Spacing="6">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <TextBlock Text="Speed" Style="{StaticResource ControlLabelStyle}" />
                                     <TextBlock Grid.Column="1" Text="{Binding GifSpeedText}" Style="{StaticResource ValueStyle}" />
@@ -255,7 +255,7 @@
                         <ToggleButton x:Name="OptionsSectionToggle" Content="Options   +" IsChecked="False"
                                       Style="{StaticResource AccordionToggleStyle}"
                                       Checked="OptionsSection_Checked" Unchecked="OptionsSection_Unchecked" />
-                        <StackPanel x:Name="OptionsSection" Padding="9" Spacing="8" Visibility="Collapsed">
+                        <StackPanel x:Name="OptionsSection" Margin="9" Spacing="8" Visibility="Collapsed">
                             <CheckBox Content="Ignore Game Bar opacity"
                                       IsChecked="{Binding IgnoreGameBarOpacity, Mode=TwoWay}" />
                             <CheckBox Content="Enable Ctrl+Alt+O toggle hotkey"
