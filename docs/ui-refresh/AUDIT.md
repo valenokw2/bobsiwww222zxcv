@@ -10,7 +10,7 @@ Inspected:
 - `Views/OverlayPage.xaml`
 - `App.xaml`
 - `PixelOverlay.csproj`
-- `Package.appxmanifest` is part of the project baseline; inspect its size and Game Bar settings again before implementation.
+- `Package.appxmanifest` — confirmed settings widget default size 430×720 epx, minimum 360×420, maximum 700×1080; resize supported. The separate pinned overlay widget defaults to 300×300 epx, minimum 80×80.
 - `docs/ROADMAP.md`
 - `RELEASE-NOTES.md` and v1.0.5.0 release metadata
 
@@ -92,8 +92,8 @@ These are useful foundations; the redesign should not discard them just to look 
 
 ## Risks and constraints
 
-- The widget is hosted by Xbox Game Bar. Its available size and input model are not the same as a normal full-window desktop app.
-- Game Bar documents a desktop widget width recommendation of 240–600 epx and a compact-mode width of 464–900 epx. Design and test within the real host's available dimensions.
+- The widget is hosted by Xbox Game Bar. Its available size and input model are not the same as a normal full-window desktop app. The manifest gives the Settings extension a 430×720 epx default, 360×420 minimum and 700×1080 maximum; the separate overlay widget has a 300×300 default and 80×80 minimum.
+- General Game Bar guidance describes desktop widget widths of 240–600 epx and compact-mode widths of 464–900 epx, but PixelOverlay's settings extension explicitly declares a narrower 360–700 epx range in its manifest. The app-specific manifest is the immediate implementation constraint; the general guidance is context, not a replacement for it.
 - Game Bar supports mouse/keyboard, keyboard-only, gamepad and touch. Focus visibility and predictable focus order are important, not optional polish.
 - The app's existing XAML resources have previously been sensitive to resource initialization. Do not introduce a large theme/control framework in one step.
 - Do not use the closed PR #6 implementation as the new baseline. It is closed unmerged; this audit is based on the release branch.
