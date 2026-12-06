@@ -200,7 +200,8 @@
                     </Grid.RowDefinitions>
                     <TextBlock Text="Images" Style="{StaticResource SectionHeadingStyle}" />
 
-                    <GridView x:Name="LibraryList" Grid.Row="1" SelectionChanged="Library_SelectionChanged"
+                    <Grid Grid.Row="1">
+                        <GridView x:Name="LibraryList" SelectionChanged="Library_SelectionChanged"
                               SelectionMode="Single" IsItemClickEnabled="False"
                               ScrollViewer.VerticalScrollMode="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
                               Padding="0,4,0,4">
@@ -229,7 +230,12 @@
                                 </StackPanel>
                             </DataTemplate>
                         </GridView.ItemTemplate>
-                    </GridView>
+                        </GridView>
+                        <TextBlock x:Name="EmptyLibrary" Text="No images yet. Import an image to build your library."
+                                   Style="{StaticResource MutedTextStyle}" TextAlignment="Center"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"
+                                   IsHitTestVisible="False" />
+                    </Grid>
 
                     <Border Grid.Row="2" Height="1" Background="{StaticResource DividerBrush}" />
                     <StackPanel Grid.Row="3" Spacing="7">
