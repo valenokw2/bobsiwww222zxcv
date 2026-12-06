@@ -74,6 +74,16 @@ Do not blindly use desktop app breakpoints. The PixelOverlay settings manifest d
 
 ## Phased implementation
 
+### Phase -1 — Reference and pattern research
+- Review the focused reference products in [REFERENCE-ANALYSIS.md](REFERENCE-ANALYSIS.md).
+- Inspect actual product screenshots and documented interaction flows, not only marketing pages.
+- Map each observed pattern to a specific PixelOverlay problem and record why it does or does not transfer to a Game Bar widget.
+- Add further references only when they provide evidence for a concrete task; avoid collecting visual inspiration without an interaction rationale.
+- Capture the current PixelOverlay UI in Game Bar so reference patterns can be compared against the real host viewport.
+- Revise the proposed visual concept only after this comparison; do not treat the current dark Fluent-inspired direction as final.
+
+Deliverable: approved pattern shortlist and a revised design direction, with links and evidence.
+
 ### Phase 0 — Baseline capture
 - Install/launch v1.0.5.0 in Xbox Game Bar.
 - Capture screenshots of Settings in the smallest practical size and a normal desktop size.
