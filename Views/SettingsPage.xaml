@@ -105,7 +105,7 @@
             </StackPanel>
         </Grid>
 
-        <Pivot Grid.Row="3" x:Name="Tabs" IsHeaderVisible="False" SelectionChanged="Tabs_SelectionChanged">
+        <Pivot Grid.Row="3" x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
             <PivotItem>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
                     <StackPanel Spacing="13" Margin="0,3,0,14">
