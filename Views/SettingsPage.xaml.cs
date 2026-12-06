@@ -266,7 +266,8 @@ namespace PixelOverlay.Views
             }
             else
             {
-                _state.Scale = Math.Max(10d, Math.Min(500d, _state.Scale + (delta > 0 ? 5d : -5d)));
+                var factor = delta > 0 ? 1.05d : (1d / 1.05d);
+                _state.Scale = Math.Max(10d, Math.Min(500d, _state.Scale * factor));
             }
             e.Handled = true;
         }
