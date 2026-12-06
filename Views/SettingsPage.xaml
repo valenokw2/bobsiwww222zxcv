@@ -54,7 +54,7 @@
                 <Rectangle Grid.Row="1" Grid.Column="1" Fill="#FF26333D" />
                 <Rectangle Grid.Row="1" Grid.Column="3" Fill="#FF26333D" />
 
-                <Grid>
+                <Grid Grid.RowSpan="2" Grid.ColumnSpan="4">
                     <TextBlock x:Name="EmptyPreview"
                                Text="Drop an image here or use Import image"
                                TextAlignment="Center" VerticalAlignment="Center"
@@ -69,7 +69,7 @@
                 </Grid>
 
                 <!-- Registration marks -->
-                <Grid IsHitTestVisible="False">
+                <Grid Grid.RowSpan="2" Grid.ColumnSpan="4" IsHitTestVisible="False">
                     <Border Width="12" Height="12" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1,1,0,0"
                             HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7" />
                     <Border Width="12" Height="12" BorderBrush="{StaticResource AccentBrush}" BorderThickness="0,1,1,0"
