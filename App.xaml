@@ -16,6 +16,41 @@
         <SolidColorBrush x:Key="DangerBrush" Color="#FFE28B83" />
         <SolidColorBrush x:Key="ButtonHoverBrush" Color="#FF344451" />
 
+        <ControlTemplate x:Key="OverlayButtonTemplate" TargetType="Button">
+            <Grid>
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroup x:Name="CommonStates">
+                        <VisualState x:Name="Normal" />
+                        <VisualState x:Name="PointerOver">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="ButtonSurface" Storyboard.TargetProperty="Opacity" To="0.88" Duration="0:0:0.08" />
+                            </Storyboard>
+                        </VisualState>
+                        <VisualState x:Name="Pressed">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="ButtonSurface" Storyboard.TargetProperty="Opacity" To="0.68" Duration="0:0:0.04" />
+                            </Storyboard>
+                        </VisualState>
+                        <VisualState x:Name="Disabled">
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetName="ButtonSurface" Storyboard.TargetProperty="Opacity" To="0.38" Duration="0:0:0" />
+                            </Storyboard>
+                        </VisualState>
+                    </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      ContentTransitions="{TemplateBinding ContentTransitions}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Padding="{TemplateBinding Padding}"
+                                      Foreground="{TemplateBinding Foreground}" />
+                </Border>
+            </Grid>
+        </ControlTemplate>
+
         <Style TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
@@ -53,6 +88,7 @@
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Template" Value="{StaticResource OverlayButtonTemplate}" />
         </Style>
         <Style x:Key="SecondaryButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
@@ -62,6 +98,7 @@
             <Setter Property="Padding" Value="8,4" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Template" Value="{StaticResource OverlayButtonTemplate}" />
         </Style>
         <Style x:Key="GhostButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
@@ -70,6 +107,7 @@
             <Setter Property="Padding" Value="6,3" />
             <Setter Property="FontSize" Value="11" />
             <Setter Property="MinHeight" Value="26" />
+        <Setter Property="Template" Value="{StaticResource OverlayButtonTemplate}" />
         </Style>
         <Style x:Key="QuietButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}" />
         <Style x:Key="TabButtonStyle" TargetType="Button" BasedOn="{StaticResource GhostButtonStyle}">
