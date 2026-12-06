@@ -3,275 +3,284 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="Transparent"
       AllowDrop="True" DragOver="Page_DragOver" Drop="Page_Drop">
-    <Grid Background="{StaticResource PanelBrush}" Padding="14,12,14,10" RowSpacing="10">
+    <Grid x:Name="RootLayout" Background="{StaticResource PanelBrush}" Padding="10" RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="38" />
-            <RowDefinition Height="142" />
-            <RowDefinition Height="36" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="42" />
         </Grid.RowDefinitions>
 
-        <!-- Compact product rail -->
-        <Grid Grid.Row="0" ColumnSpacing="10">
+        <!-- Top command rail -->
+        <Grid Grid.Row="0" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
-                <Border Width="26" Height="26" Background="{StaticResource RaisedBrush}" BorderBrush="{StaticResource DividerBrush}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="Pixel Overlay" Style="{StaticResource PageTitleStyle}" />
+                <Ellipse x:Name="OverlayStatusDot" Width="7" Height="7" Fill="#FF63D6CC" VerticalAlignment="Center" />
+                <TextBlock x:Name="OverlayStatusText" Text="Visible" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+                <Border Background="{StaticResource RaisedBrush}" Padding="6,3" VerticalAlignment="Center">
+                    <TextBlock x:Name="HotkeyBadge" Text="Ctrl+Alt+O" FontSize="9" Foreground="{StaticResource SecondaryTextBrush}" />
+                </Border>
+            </StackPanel>
+            <Button x:Name="OverlayToggleButton" Grid.Column="1" Content="Hide" Style="{StaticResource SecondaryButtonStyle}"
+                    Click="OverlayToggle_Click" VerticalAlignment="Center" />
+            <ToggleButton x:Name="CompactToggle" Grid.Column="2" Content="Compact" Style="{StaticResource SecondaryButtonStyle}"
+                          Click="CompactToggle_Click" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- Three working zones -->
+        <Grid x:Name="MainLayout" Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="LibraryColumn" Width="190" />
+                <ColumnDefinition x:Name="StageColumn" Width="*" />
+                <ColumnDefinition x:Name="InspectorColumn" Width="240" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Quick switcher -->
+            <Border Grid.Column="0" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                <Grid RowSpacing="7" Padding="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid ColumnSpacing="4">
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                        <Button x:Name="ImagesTabButton" Content="Images" Style="{StaticResource TabButtonStyle}"
+                                Foreground="{StaticResource AccentBrush}" Click="ImagesTab_Click" />
+                        <Button x:Name="PresetsTabButton" Grid.Column="1" Content="Presets" Style="{StaticResource TabButtonStyle}"
+                                Click="PresetsTab_Click" />
+                    </Grid>
+                    <Grid Grid.Row="1">
+                        <Grid x:Name="ImagesPanel">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <Button Content="+ Import image" Style="{StaticResource PrimaryButtonStyle}"
+                                    Click="Import_Click" HorizontalAlignment="Stretch" Margin="0,0,0,7" />
+                            <Grid Grid.Row="1">
+                                <GridView x:Name="LibraryList" SelectionMode="None" IsItemClickEnabled="True"
+                                          ItemClick="Library_ItemClick"
+                                          ScrollViewer.VerticalScrollMode="Auto"
+                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                          Padding="0" HorizontalAlignment="Stretch">
+                                    <GridView.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="2" ItemWidth="82" ItemHeight="102" />
+                                        </ItemsPanelTemplate>
+                                    </GridView.ItemsPanel>
+                                    <GridView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Width="78" Height="98" Background="{StaticResource StageBrush}">
+                                                <Button Tag="{Binding}" Click="LibraryTile_Click" Background="Transparent"
+                                                        BorderThickness="0" Padding="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                                                    <StackPanel Spacing="3">
+                                                        <Border Height="66" Background="{StaticResource RaisedBrush}">
+                                                            <Image Tag="{Binding}" Stretch="Uniform" Loaded="LibraryThumbnail_Loaded" />
+                                                        </Border>
+                                                        <TextBlock Text="{Binding DisplayName}" FontSize="9" TextTrimming="CharacterEllipsis"
+                                                                   HorizontalAlignment="Stretch" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Tag="{Binding}" Content="×" Click="RemoveImage_Click"
+                                                        Style="{StaticResource GhostButtonStyle}" Foreground="{StaticResource DangerBrush}"
+                                                        Padding="2" MinWidth="20" MinHeight="20" Height="20"
+                                                        HorizontalAlignment="Right" VerticalAlignment="Top" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </GridView.ItemTemplate>
+                                </GridView>
+                                <TextBlock x:Name="EmptyLibrary" Text="Import an image to start your library."
+                                           Style="{StaticResource MutedTextStyle}" TextAlignment="Center"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8"
+                                           IsHitTestVisible="False" />
+                            </Grid>
+                        </Grid>
+
+                        <Grid x:Name="PresetsPanel" Visibility="Collapsed">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                            <Grid ColumnSpacing="4" Margin="0,0,0,7">
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="ProfileNameBox" PlaceholderText="Preset name" Style="{StaticResource PositionTextBoxStyle}" />
+                                <Button Grid.Column="1" Content="Save" Style="{StaticResource PrimaryButtonStyle}"
+                                        Click="SavePreset_Click" />
+                            </Grid>
+                            <ListView x:Name="ProfileList" Grid.Row="1" SelectionMode="None"
+                                      IsItemClickEnabled="True" ItemClick="Profile_ItemClick"
+                                      Padding="0" Background="Transparent">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnSpacing="4" Padding="4">
+                                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <Button Tag="{Binding}" Content="{Binding Name}" Click="ApplyPreset_Click"
+                                                    Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left" />
+                                            <Button Grid.Column="1" Tag="{Binding}" Content="×" Click="RemovePreset_Click"
+                                                    Style="{StaticResource GhostButtonStyle}" Foreground="{StaticResource DangerBrush}"
+                                                    MinWidth="24" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <TextBlock x:Name="EmptyProfiles" Grid.Row="1" Text="Save the current setup as a preset."
+                                       Style="{StaticResource MutedTextStyle}" TextAlignment="Center"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Interactive alignment stage -->
+            <Grid x:Name="StageHost" Grid.Column="1" RowSpacing="6">
+                <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <Border x:Name="PreviewSurface" Grid.Row="0" Background="{StaticResource StageBrush}"
+                        BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1"
+                        SizeChanged="PreviewSurface_SizeChanged"
+                        PointerPressed="Preview_PointerPressed" PointerMoved="Preview_PointerMoved"
+                        PointerReleased="Preview_PointerReleased"
+                        PointerCaptureLost="Preview_PointerCaptureLost" PointerCanceled="Preview_PointerCanceled">
                     <Grid>
-                        <Rectangle Width="12" Height="1" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Rectangle Width="1" Height="12" Fill="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <Ellipse Width="5" Height="5" Stroke="{StaticResource AccentBrush}" StrokeThickness="1" />
+                        <Grid.RowDefinitions><RowDefinition /><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                        <Rectangle Grid.Row="0" Grid.Column="0" Fill="#FF202B35" />
+                        <Rectangle Grid.Row="0" Grid.Column="2" Fill="#FF202B35" />
+                        <Rectangle Grid.Row="2" Grid.Column="0" Fill="#FF202B35" />
+                        <Rectangle Grid.Row="2" Grid.Column="2" Fill="#FF202B35" />
+                        <Rectangle Grid.Row="1" Grid.Column="0" Fill="#FF202B35" />
+                        <Rectangle Grid.Row="1" Grid.Column="2" Fill="#FF202B35" />
+                        <Rectangle Grid.Row="0" Grid.Column="1" Fill="#FF202B35" />
+                        <Rectangle Grid.Row="2" Grid.Column="1" Fill="#FF202B35" />
+
+                        <Grid Grid.RowSpan="3" Grid.ColumnSpan="3">
+                            <TextBlock x:Name="EmptyPreview" Text="Drop an image here or use Import"
+                                       Style="{StaticResource MutedTextStyle}" TextAlignment="Center"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20" />
+                            <Image x:Name="PreviewImage" Stretch="Uniform" IsHitTestVisible="False">
+                                <Image.RenderTransform><CompositeTransform x:Name="PreviewTransform" /></Image.RenderTransform>
+                            </Image>
+                        </Grid>
+                        <Grid Grid.RowSpan="3" Grid.ColumnSpan="3" IsHitTestVisible="False">
+                            <Rectangle Width="1" Fill="{StaticResource AccentBrush}" Opacity="0.20"
+                                       HorizontalAlignment="Center" />
+                            <Rectangle Height="1" Fill="{StaticResource AccentBrush}" Opacity="0.20"
+                                       VerticalAlignment="Center" />
+                            <Border Background="#D911141B" BorderBrush="{StaticResource BorderSubtleBrush}"
+                                    BorderThickness="1" Padding="7,4" HorizontalAlignment="Right"
+                                    VerticalAlignment="Top" Margin="8">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock x:Name="StagePositionText" Text="X: 0  Y: 0" FontSize="10" />
+                                    <TextBlock x:Name="StageScaleText" Text="100%" FontSize="10"
+                                               Foreground="{StaticResource AccentBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </Grid>
                 </Border>
-                <TextBlock Text="Pixel Overlay" Style="{StaticResource PageTitleStyle}" />
-            </StackPanel>
-            <Button Grid.Column="1" Content="+  Import image" Style="{StaticResource PrimaryButtonStyle}"
-                    Click="Import_Click" VerticalAlignment="Center" />
-        </Grid>
-
-        <!-- Alignment stage: checkerboard communicates transparency; registration marks communicate placement -->
-        <Border Grid.Row="1" x:Name="PreviewSurface" Background="{StaticResource StageBrush}"
-                BorderBrush="{StaticResource DividerBrush}" BorderThickness="1"
-                SizeChanged="PreviewSurface_SizeChanged"
-                PointerPressed="Preview_PointerPressed" PointerMoved="Preview_PointerMoved"
-                PointerReleased="Preview_PointerReleased"
-                PointerCaptureLost="Preview_PointerCaptureLost" PointerCanceled="Preview_PointerCanceled">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition />
-                    <RowDefinition />
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                    <ColumnDefinition />
-                </Grid.ColumnDefinitions>
-                <Rectangle Grid.Row="0" Grid.Column="0" Fill="#FF26333D" />
-                <Rectangle Grid.Row="0" Grid.Column="2" Fill="#FF26333D" />
-                <Rectangle Grid.Row="1" Grid.Column="1" Fill="#FF26333D" />
-                <Rectangle Grid.Row="1" Grid.Column="3" Fill="#FF26333D" />
-
-                <Grid Grid.RowSpan="2" Grid.ColumnSpan="4">
-                    <TextBlock x:Name="EmptyPreview"
-                               Text="Drop an image here or use Import image"
-                               TextAlignment="Center" VerticalAlignment="Center"
-                               HorizontalAlignment="Center" Style="{StaticResource MutedTextStyle}"
-                               Margin="28,0" />
-                    <Image x:Name="PreviewImage" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                           Stretch="Uniform" IsHitTestVisible="False">
-                        <Image.RenderTransform>
-                            <CompositeTransform x:Name="PreviewTransform" />
-                        </Image.RenderTransform>
-                    </Image>
-                </Grid>
-
-                <!-- Registration marks -->
-                <Grid Grid.RowSpan="2" Grid.ColumnSpan="4" IsHitTestVisible="False">
-                    <Border Width="12" Height="12" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1,1,0,0"
-                            HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7" />
-                    <Border Width="12" Height="12" BorderBrush="{StaticResource AccentBrush}" BorderThickness="0,1,1,0"
-                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="7" />
-                    <Border Width="12" Height="12" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1,0,0,1"
-                            HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="7" />
-                    <Border Width="12" Height="12" BorderBrush="{StaticResource AccentBrush}" BorderThickness="0,0,1,1"
-                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="7" />
-                    <Rectangle Width="18" Height="1" Fill="{StaticResource AccentBrush}" Opacity="0.45"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Rectangle Width="1" Height="18" Fill="{StaticResource AccentBrush}" Opacity="0.45"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                </Grid>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                    <Button Content="←" Tag="Left" Style="{StaticResource SecondaryButtonStyle}" Click="Nudge_Click" />
+                    <Button Content="↑" Tag="Up" Style="{StaticResource SecondaryButtonStyle}" Click="Nudge_Click" />
+                    <Button Content="↓" Tag="Down" Style="{StaticResource SecondaryButtonStyle}" Click="Nudge_Click" />
+                    <Button Content="→" Tag="Right" Style="{StaticResource SecondaryButtonStyle}" Click="Nudge_Click" />
+                    <Border Width="1" Background="{StaticResource BorderSubtleBrush}" Margin="4,5" />
+                    <Button Content="Center" Style="{StaticResource SecondaryButtonStyle}" Click="Center_Click" />
+                    <Button Content="Reset" Style="{StaticResource GhostButtonStyle}" Click="Reset_Click" />
+                </StackPanel>
             </Grid>
-        </Border>
 
-        <!-- Flat two-destination navigation -->
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Width="92" Spacing="0">
-                <Button x:Name="AdjustTabButton" Content="Adjust" Style="{StaticResource TabButtonStyle}"
-                        Foreground="{StaticResource AccentBrush}" Click="AdjustTab_Click" />
-                <Border x:Name="AdjustTabIndicator" Height="2" Background="{StaticResource AccentBrush}" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Width="92" Spacing="0">
-                <Button x:Name="LibraryTabButton" Content="Library" Style="{StaticResource TabButtonStyle}"
-                        Click="LibraryTab_Click" />
-                <Border x:Name="LibraryTabIndicator" Height="2" Background="{StaticResource AccentBrush}" Visibility="Collapsed" />
-            </StackPanel>
-        </Grid>
-
-        <Pivot Grid.Row="3" x:Name="Tabs" Padding="0" SelectionChanged="Tabs_SelectionChanged">
-            <PivotItem>
+            <!-- Compact inspector with native UWP accordions -->
+            <Border x:Name="InspectorHost" Grid.Column="2" Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" VerticalScrollMode="Auto">
-                    <StackPanel Spacing="13" Margin="0,3,0,14">
-                        <!-- Appearance -->
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Appearance" Style="{StaticResource SectionHeadingStyle}" />
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="52" /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <ToggleButton x:Name="TransformSectionToggle" Content="Transform   ⌄"
+                                      IsChecked="True" Style="{StaticResource AccordionToggleStyle}"
+                                      Checked="TransformSection_Checked" Unchecked="TransformSection_Unchecked" />
+                        <StackPanel x:Name="TransformSection" Padding="9" Spacing="7">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <TextBlock Text="Opacity" Style="{StaticResource ControlLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding OpacityText}" Style="{StaticResource ValueStyle}" />
                             </Grid>
                             <Slider Minimum="0" Maximum="100" Value="{Binding Opacity, Mode=TwoWay}" />
-                            <CheckBox Content="Ignore Game Bar opacity" IsChecked="{Binding IgnoreGameBarOpacity, Mode=TwoWay}"
-                                      FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
-                            <TextBlock Text="Use the Pixel Overlay slider as the only opacity control."
-                                       Style="{StaticResource MutedTextStyle}" Margin="24,0,0,0" />
-                        </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Content="25%" Tag="25" Click="OpacityPreset_Click" Style="{StaticResource GhostButtonStyle}" />
+                                <Button Content="50%" Tag="50" Click="OpacityPreset_Click" Style="{StaticResource GhostButtonStyle}" />
+                                <Button Content="100%" Tag="100" Click="OpacityPreset_Click" Style="{StaticResource GhostButtonStyle}" />
+                            </StackPanel>
 
-                        <Border Height="1" Background="{StaticResource DividerBrush}" />
-
-                        <!-- Transform -->
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Transform" Style="{StaticResource SectionHeadingStyle}" />
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="52" /></Grid.ColumnDefinitions>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <TextBlock Text="Scale" Style="{StaticResource ControlLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding ScaleText}" Style="{StaticResource ValueStyle}" />
                             </Grid>
                             <Slider Minimum="10" Maximum="500" Value="{Binding Scale, Mode=TwoWay}" />
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="52" /></Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button Content="50%" Tag="50" Click="ScalePreset_Click" Style="{StaticResource GhostButtonStyle}" />
+                                <Button Content="100%" Tag="100" Click="ScalePreset_Click" Style="{StaticResource GhostButtonStyle}" />
+                                <Button Content="200%" Tag="200" Click="ScalePreset_Click" Style="{StaticResource GhostButtonStyle}" />
+                            </StackPanel>
+
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <TextBlock Text="Rotation" Style="{StaticResource ControlLabelStyle}" />
                                 <TextBlock Grid.Column="1" Text="{Binding RotationText}" Style="{StaticResource ValueStyle}" />
                             </Grid>
                             <Slider Minimum="0" Maximum="360" Value="{Binding Rotation, Mode=TwoWay}" />
-                            <Grid ColumnSpacing="8">
+                            <Button Content="Reset rotation · 0°" Click="ResetRotation_Click"
+                                    Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" />
+
+                            <Grid ColumnSpacing="6">
                                 <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
-                                <TextBox x:Name="PositionXBox" Header="X position" Style="{StaticResource PositionTextBoxStyle}"
+                                <TextBox x:Name="PositionXBox" Header="Position X" Style="{StaticResource PositionTextBoxStyle}"
                                          Text="{Binding PositionX, Mode=TwoWay}" />
-                                <TextBox Grid.Column="1" x:Name="PositionYBox" Header="Y position" Style="{StaticResource PositionTextBoxStyle}"
+                                <TextBox x:Name="PositionYBox" Grid.Column="1" Header="Position Y" Style="{StaticResource PositionTextBoxStyle}"
                                          Text="{Binding PositionY, Mode=TwoWay}" />
                             </Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <Button Content="Center" Style="{StaticResource QuietButtonStyle}" Click="Center_Click" />
-                                <Button Content="Reset transform" Style="{StaticResource QuietButtonStyle}" Click="Reset_Click" />
-                                <Button Content="Reset rotation" Style="{StaticResource QuietButtonStyle}" Click="ResetRotation_Click" />
-                            </StackPanel>
-                            <TextBlock Text="You can also drag the image in the preview stage."
-                                       Style="{StaticResource MutedTextStyle}" />
                         </StackPanel>
 
-                        <Border Height="1" Background="{StaticResource DividerBrush}" />
-
-                        <!-- Playback: only visible for GIF content -->
-                        <StackPanel x:Name="GifControls" Spacing="5">
-                            <TextBlock Text="GIF playback" Style="{StaticResource SectionHeadingStyle}" />
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="52" /></Grid.ColumnDefinitions>
-                                <Slider Minimum=".25" Maximum="4" StepFrequency=".25" Value="{Binding GifSpeed, Mode=TwoWay}" />
-                                <TextBlock Grid.Column="1" Text="{Binding GifSpeedText}" Style="{StaticResource ValueStyle}" />
-                            </Grid>
-                            <Button x:Name="PlayPauseButton" Content="Pause GIF" Style="{StaticResource QuietButtonStyle}"
-                                    HorizontalAlignment="Left" Click="PlayPause_Click" />
-                            <Border Height="1" Background="{StaticResource DividerBrush}" Margin="0,8,0,0" />
+                        <StackPanel x:Name="GifControls" Spacing="7">
+                            <Border Height="1" Background="{StaticResource BorderSubtleBrush}" />
+                            <ToggleButton x:Name="GifSectionToggle" Content="GIF playback   ⌄"
+                                          IsChecked="True" Style="{StaticResource AccordionToggleStyle}"
+                                          Checked="GifSection_Checked" Unchecked="GifSection_Unchecked" />
+                            <StackPanel x:Name="GifSection" Padding="9" Spacing="6">
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="Speed" Style="{StaticResource ControlLabelStyle}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding GifSpeedText}" Style="{StaticResource ValueStyle}" />
+                                </Grid>
+                                <Slider Minimum=".25" Maximum="3" StepFrequency=".25" Value="{Binding GifSpeed, Mode=TwoWay}" />
+                                <Button x:Name="PlayPauseButton" Content="Pause GIF" Style="{StaticResource SecondaryButtonStyle}"
+                                        HorizontalAlignment="Left" Click="PlayPause_Click" />
+                            </StackPanel>
                         </StackPanel>
 
-                        <!-- Visibility -->
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Visibility" Style="{StaticResource SectionHeadingStyle}" />
-                            <CheckBox Content="Ctrl+Alt+O to hide or show the overlay"
-                                      IsChecked="{Binding VisibilityHotkeyEnabled, Mode=TwoWay}"
-                                      FontSize="12" Foreground="{StaticResource PrimaryTextBrush}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button x:Name="HideOverlayButton" Content="Hide overlay" Style="{StaticResource QuietButtonStyle}"
-                                        Click="HideOverlay_Click" />
-                                <Button x:Name="ShowOverlayButton" Content="Show overlay" Style="{StaticResource QuietButtonStyle}"
-                                        Click="ShowOverlay_Click" />
-                            </StackPanel>
+                        <Border Height="1" Background="{StaticResource BorderSubtleBrush}" />
+                        <ToggleButton x:Name="OptionsSectionToggle" Content="Options   +" IsChecked="False"
+                                      Style="{StaticResource AccordionToggleStyle}"
+                                      Checked="OptionsSection_Checked" Unchecked="OptionsSection_Unchecked" />
+                        <StackPanel x:Name="OptionsSection" Padding="9" Spacing="8" Visibility="Collapsed">
+                            <CheckBox Content="Ignore Game Bar opacity"
+                                      IsChecked="{Binding IgnoreGameBarOpacity, Mode=TwoWay}" />
+                            <CheckBox Content="Enable Ctrl+Alt+O toggle hotkey"
+                                      IsChecked="{Binding VisibilityHotkeyEnabled, Mode=TwoWay}" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
-            </PivotItem>
+            </Border>
+        </Grid>
 
-            <PivotItem>
-                <Grid RowSpacing="12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <TextBlock Text="Images" Style="{StaticResource SectionHeadingStyle}" />
-
-                    <Grid Grid.Row="1">
-                        <GridView x:Name="LibraryList" SelectionChanged="Library_SelectionChanged"
-                              SelectionMode="Single" IsItemClickEnabled="False"
-                              ScrollViewer.VerticalScrollMode="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
-                              Padding="0,4,0,4">
-                        <GridView.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="3" />
-                            </ItemsPanelTemplate>
-                        </GridView.ItemsPanel>
-                        <GridView.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Width="112" Spacing="5">
-                                    <Border Height="82" Background="{StaticResource StageBrush}"
-                                            BorderBrush="{StaticResource DividerBrush}" BorderThickness="1">
-                                        <Grid>
-                                            <Image Tag="{Binding}" Stretch="UniformToFill" Loaded="LibraryThumbnail_Loaded" />
-                                            <TextBlock Text="{Binding Extension}" FontSize="9" FontWeight="SemiBold"
-                                                       Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Right"
-                                                       VerticalAlignment="Bottom" Margin="4" />
-                                        </Grid>
-                                    </Border>
-                                    <TextBlock Text="{Binding DisplayName}" FontSize="10" TextTrimming="CharacterEllipsis"
-                                               HorizontalAlignment="Stretch" />
-                                    <Button Content="Remove" Tag="{Binding}" Click="RemoveImage_Click"
-                                            Style="{StaticResource QuietButtonStyle}" MinHeight="26" Padding="5,2"
-                                            HorizontalAlignment="Left" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </GridView.ItemTemplate>
-                        </GridView>
-                        <TextBlock x:Name="EmptyLibrary" Text="No images yet. Import an image to build your library."
-                                   Style="{StaticResource MutedTextStyle}" TextAlignment="Center"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"
-                                   IsHitTestVisible="False" />
-                    </Grid>
-
-                    <Border Grid.Row="2" Height="1" Background="{StaticResource DividerBrush}" />
-                    <StackPanel Grid.Row="3" Spacing="7">
-                        <TextBlock Text="Presets" Style="{StaticResource SectionHeadingStyle}" />
-                        <Grid ColumnSpacing="7">
-                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBox x:Name="ProfileNameBox" Header="Preset name" PlaceholderText="e.g. Center dot"
-                                     Style="{StaticResource PositionTextBoxStyle}" />
-                            <Button Grid.Column="1" Content="Save" Style="{StaticResource PrimaryButtonStyle}"
-                                    Click="SavePreset_Click" VerticalAlignment="Bottom" />
-                        </Grid>
-                        <ListView x:Name="ProfileList" SelectionChanged="Profile_SelectionChanged"
-                                  MaxHeight="126" ScrollViewer.VerticalScrollBarVisibility="Auto">
-                            <ListView.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Padding="5,4" ColumnSpacing="7">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <Button Grid.Column="1" Tag="{Binding}" Content="Apply"
-                                                Style="{StaticResource QuietButtonStyle}" MinHeight="28"
-                                                Click="ApplyPreset_Click" />
-                                        <Button Grid.Column="2" Tag="{Binding}" Content="Delete"
-                                                Foreground="{StaticResource DangerBrush}" Background="Transparent"
-                                                BorderThickness="0" Padding="7,4" MinHeight="28"
-                                                Click="RemovePreset_Click" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-                    </StackPanel>
-                </Grid>
-            </PivotItem>
-        </Pivot>
+        <!-- Compact-only quick controls -->
+        <Grid x:Name="CompactBar" Grid.Row="2" Visibility="Collapsed" ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <Button x:Name="CompactShowHideButton" Content="Hide overlay" Style="{StaticResource SecondaryButtonStyle}"
+                    Click="OverlayToggle_Click" />
+            <TextBlock Grid.Column="1" Text="Opacity" Style="{StaticResource ControlLabelStyle}" VerticalAlignment="Center" />
+            <Slider x:Name="CompactOpacitySlider" Grid.Column="2" Minimum="0" Maximum="100"
+                    Value="{Binding Opacity, Mode=TwoWay}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="3" Text="{Binding OpacityText}" Style="{StaticResource ValueStyle}" VerticalAlignment="Center" />
+        </Grid>
+        <Grid x:Name="NormalBottomBar" Grid.Row="2" ColumnSpacing="8">
+            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <TextBlock Text="Drag the image to position · Shift + arrows moves by 10 px"
+                       Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="PNG · JPG · GIF" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" />
+        </Grid>
     </Grid>
 </Page>
