@@ -39,6 +39,7 @@ namespace PixelOverlay.Views
         private bool _dialogOpen;
         private bool _compactMode;
         private bool _overlayVisible = true;
+        private string _stageBackground = "Dark";
 
         public SettingsPage()
         {
@@ -249,6 +250,39 @@ namespace PixelOverlay.Views
                 StagePositionText.Text = "X: " + _state.PositionX.ToString("0") + "  Y: " + _state.PositionY.ToString("0");
             if (StageScaleText != null)
                 StageScaleText.Text = _state.Scale.ToString("0") + "%";
+            if (CenterVerticalGuide != null) CenterVerticalGuide.Opacity = Math.Abs(_state.PositionX) <= 0.5 ? 0.9 : 0.20;
+            if (CenterHorizontalGuide != null) CenterHorizontalGuide.Opacity = Math.Abs(_state.PositionY) <= 0.5 ? 0.9 : 0.20;
+        }
+
+        private void PreviewSurface_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+        {
+            var delta = e.GetCurrentPoint(PreviewSurface).Properties.MouseWheelDelta;
+            if (delta == 0) return;
+            var control = (Window.Current.CoreWindow.GetKeyState(VirtualKey.Control) & CoreVirtualKeyStates.Down) == CoreVirtualKeyStates.Down;
+            if (control)
+            {
+                var rotation = _state.Rotation + (delta > 0 ? 5d : -5d);
+                _state.Rotation = ((rotation % 360d) + 360d) % 360d;
+            }
+            else
+            {
+                _state.Scale = Math.Max(10d, Math.Min(500d, _state.Scale + (delta > 0 ? 5d : -5d)));
+            }
+            e.Handled = true;
+        }
+
+        private void StageBackground_Click(object sender, RoutedEventArgs e)
+        {
+            var mode = (sender as FrameworkElement)?.Tag as string;
+            if (mode != "Dark" && mode != "Light" && mode != "Checker") return;
+            _stageBackground = mode;
+            PreviewSurface.Background = mode == "Light"
+                ? (Brush)Application.Current.Resources["StageLightBrush"]
+                : (Brush)Application.Current.Resources["StageBrush"];
+            var checkerVisible = mode == "Checker";
+            foreach (var tile in new[] { CheckerTile1, CheckerTile2, CheckerTile3, CheckerTile4,
+                                         CheckerTile5, CheckerTile6, CheckerTile7, CheckerTile8 })
+                tile.Visibility = checkerVisible ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void PreviewSurface_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -276,6 +310,30 @@ namespace PixelOverlay.Views
             OverlayStatusDot.Fill = (Brush)Application.Current.Resources[_overlayVisible ? "AccentBrush" : "SecondaryTextBrush"];
             OverlayToggleButton.Content = _overlayVisible ? "Hide" : "Show";
             CompactShowHideButton.Content = _overlayVisible ? "Hide overlay" : "Show overlay";
+            UpdateQuickSlots();
+        }
+
+        private void UpdateQuickSlots()
+        {
+            var slots = new[] { QuickSlot1, QuickSlot2, QuickSlot3, QuickSlot4, QuickSlot5 };
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var item = i < _library.Count ? _library[i] : null;
+                slots[i].Tag = item?.Id;
+                slots[i].Content = item == null ? (i + 1).ToString() : (i + 1) + " · " +
+                    (item.DisplayName.Length > 9 ? item.DisplayName.Substring(0, 8) + "…" : item.DisplayName);
+                slots[i].IsEnabled = item != null;
+                slots[i].Foreground = item != null && _selected != null && item.Id == _selected.Id
+                    ? (Brush)Application.Current.Resources["AccentBrush"]
+                    : (Brush)Application.Current.Resources["SecondaryTextBrush"];
+            }
+        }
+
+        private async void QuickSlot_Click(object sender, RoutedEventArgs e)
+        {
+            var id = (sender as FrameworkElement)?.Tag as string;
+            var item = _library.FirstOrDefault(x => x.Id == id);
+            if (item != null) await SelectImageAsync(item);
         }
 
         private async void Import_Click(object sender, RoutedEventArgs e)
@@ -356,29 +414,38 @@ namespace PixelOverlay.Views
             }
         }
 
-        private async void LibraryThumbnail_Loaded(object sender, RoutedEventArgs e)
+        private async void LibraryThumbnail_DataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args)
         {
             var image = sender as Image;
-            var item = image?.Tag as ImageRecord;
-            if (image == null || item == null) return;
+            if (image == null) return;
+            image.Source = null;
+            var expectedItem = args.NewValue as ImageRecord;
+            if (expectedItem == null || _cleanedUp) return;
+
             BitmapImage cached;
-            if (_thumbnailCache.TryGetValue(item.Id, out cached))
+            if (_thumbnailCache.TryGetValue(expectedItem.Id, out cached))
             {
-                image.Source = cached;
+                if (ReferenceEquals(image.DataContext, expectedItem)) image.Source = cached;
                 return;
             }
+
             try
             {
-                var bitmap = await _images.LoadBitmapAsync(item, 256);
-                if (_cleanedUp || !ReferenceEquals(image.Tag, item)) return;
-                while (_thumbnailCache.Count >= 40 && _thumbnailCacheOrder.Count > 0)
+                var file = await _images.GetFileAsync(expectedItem);
+                using (var stream = await file.OpenReadAsync())
                 {
-                    var expired = _thumbnailCacheOrder.Dequeue();
-                    _thumbnailCache.Remove(expired);
+                    var bitmap = new BitmapImage { DecodePixelWidth = 160, AutoPlay = false };
+                    await bitmap.SetSourceAsync(stream);
+                    if (_cleanedUp || !ReferenceEquals(image.DataContext, expectedItem)) return;
+                    while (_thumbnailCache.Count >= 40 && _thumbnailCacheOrder.Count > 0)
+                    {
+                        var expired = _thumbnailCacheOrder.Dequeue();
+                        _thumbnailCache.Remove(expired);
+                    }
+                    _thumbnailCache[expectedItem.Id] = bitmap;
+                    _thumbnailCacheOrder.Enqueue(expectedItem.Id);
+                    image.Source = bitmap;
                 }
-                _thumbnailCache[item.Id] = bitmap;
-                _thumbnailCacheOrder.Enqueue(item.Id);
-                image.Source = bitmap;
             }
             catch (Exception ex) { AppDiagnostics.Log("Library thumbnail", ex); }
         }
@@ -530,8 +597,16 @@ namespace PixelOverlay.Views
         {
             if (!_dragging) return;
             var point = e.GetCurrentPoint(PreviewSurface).Position;
-            _state.PositionX = Math.Round(_originX + point.X - _dragStart.X);
-            _state.PositionY = Math.Round(_originY + point.Y - _dragStart.Y);
+            var x = Math.Round(_originX + point.X - _dragStart.X);
+            var y = Math.Round(_originY + point.Y - _dragStart.Y);
+            var shift = (Window.Current.CoreWindow.GetKeyState(VirtualKey.Shift) & CoreVirtualKeyStates.Down) == CoreVirtualKeyStates.Down;
+            if (shift)
+            {
+                if (Math.Abs(x) <= 6) x = 0;
+                if (Math.Abs(y) <= 6) y = 0;
+            }
+            _state.PositionX = x;
+            _state.PositionY = y;
         }
         private void Preview_PointerReleased(object sender, PointerRoutedEventArgs e)
         {
