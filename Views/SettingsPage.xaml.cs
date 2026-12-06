@@ -22,6 +22,7 @@ namespace PixelOverlay.Views
         private readonly ObservableCollection<ImageRecord> _library = new ObservableCollection<ImageRecord>();
         private readonly ObservableCollection<OverlayProfile> _profiles = new ObservableCollection<OverlayProfile>();
         private readonly Dictionary<string, BitmapImage> _thumbnailCache = new Dictionary<string, BitmapImage>();
+        private readonly Queue<string> _thumbnailCacheOrder = new Queue<string>();
         private XboxGameBarWidget _widget;
         private XboxGameBarWidgetControl _widgetControl;
         private OverlayState _state = new OverlayState();
@@ -82,6 +83,7 @@ namespace PixelOverlay.Views
             _previewLoadGeneration++;
             _dragging = false;
             _thumbnailCache.Clear();
+            _thumbnailCacheOrder.Clear();
         }
 
         private void LocalState_PropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -272,6 +274,8 @@ namespace PixelOverlay.Views
             PlayPauseButton.Content = _state.GifPlaying ? "Pause GIF" : "Play GIF";
             HideOverlayButton.IsEnabled = _widgetControl != null;
             ShowOverlayButton.IsEnabled = _widgetControl != null;
+            if (EmptyLibrary != null)
+                EmptyLibrary.Visibility = _library.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async void Import_Click(object sender, RoutedEventArgs e)
@@ -342,7 +346,13 @@ namespace PixelOverlay.Views
             {
                 var bitmap = await _images.LoadBitmapAsync(item, 256);
                 if (_cleanedUp || !ReferenceEquals(image.Tag, item)) return;
+                while (_thumbnailCache.Count >= 40 && _thumbnailCacheOrder.Count > 0)
+                {
+                    var expiredId = _thumbnailCacheOrder.Dequeue();
+                    _thumbnailCache.Remove(expiredId);
+                }
                 _thumbnailCache[item.Id] = bitmap;
+                _thumbnailCacheOrder.Enqueue(item.Id);
                 image.Source = bitmap;
             }
             catch (Exception ex)
